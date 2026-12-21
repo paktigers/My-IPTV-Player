@@ -16,7 +16,7 @@ An IPTV player for Android, Google TV, LG and Samsung. No channels or content in
 - Android: native player, AC3/EAC3/DTS audio, audio and subtitle selection
 - Android: in-app update
 
-**Coming soon:** EPG, recording, MAC (Stalker) login.
+**Also:** TV guide (Xtream, M3U with XMLTV, MAC portal). Recording and MAC (Stalker) login with TV, Movies and Shows are Android only.
 
 ## Screenshots (demo data)
 ![TV](docs/home.png)

@@ -18,7 +18,7 @@ public class PlayerActivity extends Activity {
     v.setShowSubtitleButton(true);
     setContentView(v);
     p = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON))
-      .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true))).build();
+      .setMediaSourceFactory(new DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)))).build();
     p.addListener(new Player.Listener() {
       public void onPlayerError(PlaybackException e) { Toast.makeText(PlayerActivity.this, "Playback failed: " + e.getErrorCodeName(), Toast.LENGTH_LONG).show(); }
     });
