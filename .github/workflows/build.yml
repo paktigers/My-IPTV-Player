@@ -33,7 +33,5 @@ jobs:
           (cd web && zip -r ../dist/samsung-unsigned.wgt . -x appinfo.json)
           cp android/app/build/outputs/apk/release/app-release.apk dist/android.apk
           mv dist/*.ipk dist/lg.ipk
-      - name: Release post
-        run: sed "s#docs/#https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/#g" POST.md > release.md
       - uses: softprops/action-gh-release@v2
-        with: {tag_name: "v${{ github.run_number }}", files: "dist/*", name: "My IPTV v${{ github.run_number }}", body_path: release.md}
+        with: {tag_name: "v${{ github.run_number }}", files: "dist/*", name: "My IPTV v${{ github.run_number }}", body: "Downloads: android.apk (Android / Google TV), lg.ipk (LG), samsung-unsigned.wgt (Samsung, sign before installing)."}
