@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://my.iptv/app" version="1.0.0">
+<tizen:application id="MyIptv0001.MyIPTV" package="MyIptv0001" required_version="4.0"/>
+<name>My IPTV</name><content src="index.html"/><icon src="icon.png"/><access origin="*" subdomains="true"/>
+<tizen:privilege name="http://tizen.org/privilege/internet"/><tizen:profile name="tv"/>
+</widget>
