@@ -1,5 +1,7 @@
 # My IPTV
 
+### [⬇ Download latest version](../../releases/latest)
+
 ![My IPTV](docs/mockup.png)
 
 An IPTV player for Android, Google TV, LG and Samsung. No channels or content included; add your own playlist.
