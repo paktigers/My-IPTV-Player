@@ -16,6 +16,7 @@ jobs:
       - name: Prepare
         run: |
           curl -fL https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js -o web/hls.min.js
+          mkdir -p android/app/src/main/assets
           cp web/index.html web/app.js web/hls.min.js web/logo.svg android/app/src/main/assets/
           echo "var VERSION=$V,REPO='$GITHUB_REPOSITORY';" > web/version.js
           cp web/version.js android/app/src/main/assets/
