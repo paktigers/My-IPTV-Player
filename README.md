@@ -32,6 +32,9 @@ An IPTV player for Android, Google TV, LG and Samsung. No channels or content in
 ## Download
 On the Releases page: `android.apk`, LG `.ipk`, Samsung `.wgt` (sign it in Tizen Studio before installing).
 
+## Install
+See the [install guide](INSTALL.md) for Android, LG and Samsung.
+
 ## Setup
 1. Settings > Secrets and variables > Actions: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`.
 2. Settings > Pages: branch `main`, folder `/docs`.

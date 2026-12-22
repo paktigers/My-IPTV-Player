@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.webkit.*;
 public class Main extends Activity {
   WebView w;
+  Panel panel;
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     w = new WebView(this);
@@ -16,7 +17,17 @@ public class Main extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     w.setWebChromeClient(new WebChromeClient());
     w.addJavascriptInterface(this, "Android");
-    setContentView(w);
+    android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+    root.setOrientation(android.widget.LinearLayout.VERTICAL);
+    panel = new Panel(this);
+    root.addView(panel, new android.widget.LinearLayout.LayoutParams(-1, 0));
+    root.addView(w, new android.widget.LinearLayout.LayoutParams(-1, 0, 1));
+    setContentView(root);
+    Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+    Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+      getPreferences(0).edit().putString("crash", android.util.Log.getStackTraceString(e)).commit();
+      old.uncaughtException(t, e);
+    });
     w.loadUrl("file:///android_asset/index.html");
   }
   volatile boolean rec;
@@ -75,9 +86,11 @@ public class Main extends Activity {
     if (files != null) for (java.io.File f : files) f.delete();
   }
   @JavascriptInterface
-  public void play(String url) {
-    startActivity(new android.content.Intent(this, PlayerActivity.class).putExtra("url", url));
-  }
+  public void play(String url, String type, boolean hw) { runOnUiThread(() -> panel.start(url, type, hw)); }
+  @JavascriptInterface
+  public void stop() { runOnUiThread(() -> panel.stop()); }
+  @JavascriptInterface
+  public String crash() { return getPreferences(0).getString("crash", "No crash recorded"); }
   @JavascriptInterface
   public void update(String url) {
     if (!url.startsWith("https://github.com/")) return;
@@ -93,6 +106,14 @@ public class Main extends Activity {
       .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION));
   }
   public void onBackPressed() {
+    if (panel.on) { if (panel.full) { panel.full = false; panel.layoutPanel(); } else panel.stop(); return; }
     w.evaluateJavascript("back()", r -> { if (!"true".equals(r)) finish(); });
   }
+  public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); panel.layoutPanel(); }
+  public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+    int k = e.getKeyCode();
+    if (panel.on && (panel.full || panel.landscape()) && e.getAction() == 0 && (k == 23 || k == 82)) { panel.more(); return true; }
+    return super.dispatchKeyEvent(e);
+  }
+  protected void onStop() { super.onStop(); panel.stop(); }
 }
