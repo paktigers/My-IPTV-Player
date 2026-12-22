@@ -10,6 +10,10 @@ public class Main extends Activity {
     w = new WebView(this);
     WebSettings s = w.getSettings();
     s.setJavaScriptEnabled(true);
+    s.setSupportZoom(false);
+    s.setBuiltInZoomControls(false);
+    w.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+    w.setHorizontalScrollBarEnabled(false);
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(true);
     s.setAllowUniversalAccessFromFileURLs(true);
@@ -55,11 +59,13 @@ public class Main extends Activity {
   @JavascriptInterface
   public void record(String url, String name) {
     if (rec) { toast("Already recording"); return; }
+    if (url.contains("/live/") && url.endsWith(".m3u8")) url = url.substring(0, url.length() - 5) + ".ts";
     if (url.contains(".m3u8")) { toast("This stream type cannot be recorded"); return; }
+    final String src = url;
     rec = true;
     new Thread(() -> {
       java.io.File f = new java.io.File(dir(), name.replaceAll("[^A-Za-z0-9 ]", "") + " " + System.currentTimeMillis() + ".ts");
-      try (java.io.InputStream in = open(url).getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(f)) {
+      try (java.io.InputStream in = open(src).getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(f)) {
         toast("Recording started");
         byte[] b = new byte[65536];
         int n;
@@ -86,7 +92,9 @@ public class Main extends Activity {
     if (files != null) for (java.io.File f : files) f.delete();
   }
   @JavascriptInterface
-  public void play(String url, String type, boolean hw) { runOnUiThread(() -> panel.start(url, type, hw)); }
+  public void play(String url, String type, boolean hw, long ms, String name) { runOnUiThread(() -> { panel.name = name; panel.start(url, type, hw, ms); }); }
+  @JavascriptInterface
+  public String position() { return panel.on ? (panel.lastPos / 1000) + "," + (panel.lastDur / 1000) : "0,0"; }
   @JavascriptInterface
   public void stop() { runOnUiThread(() -> panel.stop()); }
   @JavascriptInterface
@@ -112,7 +120,10 @@ public class Main extends Activity {
   public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); panel.layoutPanel(); }
   public boolean dispatchKeyEvent(android.view.KeyEvent e) {
     int k = e.getKeyCode();
-    if (panel.on && (panel.full || panel.landscape()) && e.getAction() == 0 && (k == 23 || k == 82)) { panel.more(); return true; }
+    if (panel.on && (panel.full || panel.landscape()) && e.getAction() == 0 && (k == 23 || k == 82)) {
+      if (k == 82) { panel.more(); return true; }
+      if (panel.bar != null && panel.bar.getVisibility() != android.view.View.VISIBLE) { panel.showBar(); return true; }
+    }
     return super.dispatchKeyEvent(e);
   }
   protected void onStop() { super.onStop(); panel.stop(); }
